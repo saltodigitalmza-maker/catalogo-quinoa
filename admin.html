@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quinoa Almacén Natural — Administrador</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fffdf8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src https://challenges.cloudflare.com https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/estilos.css?v=20261223a">
+<link rel="stylesheet" href="css/planes.css?v=20261223a">
+<link rel="stylesheet" href="css/marca.css?v=20261223a">
+<style>
+/* desplegable "Perfil para el test" */
+.desp{position:relative;margin-top:8px}
+.desp-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:0 14px 0 16px;border:1.5px solid var(--linea);border-radius:14px;background:#fff;font:inherit;font-size:15px;color:var(--tinta);cursor:pointer;text-align:left}
+.desp-btn:hover,.desp-btn[aria-expanded=true]{border-color:var(--salvia)}
+.desp-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desp-btn span.vacio{color:var(--suave)}
+.desp-btn svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--oliva);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.desp-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.desp-panel{position:relative;margin-top:6px;background:var(--fondo);border:1px solid var(--linea);border-radius:18px;box-shadow:0 18px 40px #2c2f2326;padding:8px}
+.desp-grupo{padding:6px 4px 4px}
+.desp-grupo>b{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--oliva);padding:4px 8px 6px}
+.desp-op{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:9px 10px;border-radius:12px;cursor:pointer}
+.desp-op:hover{background:var(--crema)}
+.desp-op input{position:absolute;opacity:0;pointer-events:none}
+.desp-op i{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--linea);background:#fff;display:grid;place-items:center;margin-top:1px}
+.desp-op input:checked+i{background:var(--oliva);border-color:var(--oliva)}
+.desp-op input:checked+i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.desp-op input:focus-visible+i{outline:2px solid var(--oliva);outline-offset:2px}
+.desp-op span b{display:block;font-size:15px;font-weight:600}
+.desp-op span small{display:block;font-size:13px;color:var(--suave);line-height:1.3}
+.desp-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 4px;border-top:1px solid var(--linea);margin-top:4px}
+.desp-pie .btn{min-height:40px;padding:0 18px}
+.desp-pie .enlace{margin:0;display:inline-block}
+.desp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.desp-chips button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 8px 0 12px;border-radius:999px;border:0;background:var(--crema);color:var(--tinta);font:inherit;font-size:13.5px;cursor:pointer}
+.desp-chips button span{font-size:16px;line-height:1;color:var(--suave)}
+.desp-chips button:hover span{color:var(--tinta)}
+</style>
+<style>
+.bloque-sec{border:1px solid var(--linea);border-radius:16px;padding:6px 14px 12px;margin-bottom:14px;background:#fff}
+.bloque-sec>.interruptor{border-bottom:0}
+.campos-sec[hidden]{display:none}
+.campos-sec .campo{margin-bottom:10px}
+.mini-t{display:block;margin-top:6px;font-size:15px}
+</style>
+<style>
+.lista-portadas{display:grid;gap:12px;margin:10px 0 12px}
+.portada-item{border:1px solid var(--linea);border-radius:16px;background:#fff;padding:12px}
+.portada-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.portada-cab b{font-size:15px}
+.portada-cab .acc{display:flex;gap:6px}
+.portada-cab .acc button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;font-size:16px;display:grid;place-items:center;color:var(--tinta)}
+.portada-cab .acc button:disabled{opacity:.35;cursor:default}
+.portada-cab .acc .borrar{color:#a33a2a}
+.portada-slots{display:grid;gap:12px}
+@media (min-width:640px){.portada-slots{grid-template-columns:1fr 1.4fr}}
+</style>
+</head>
+<body>
+
+<style>
+.ingreso{min-height:100dvh;display:grid;place-items:center;background:var(--crema);padding:24px}
+.tarjeta-ingreso{width:min(100%,400px);background:var(--fondo);border-radius:22px;padding:28px 24px;box-shadow:var(--sombra);text-align:center}
+.tarjeta-ingreso img{width:120px;height:120px;border-radius:50%;margin:0 auto 14px}
+.tarjeta-ingreso h1{font-size:30px;margin-bottom:6px}
+.tarjeta-ingreso form{text-align:left;margin-top:20px}
+.error{color:var(--peligro);font-size:14px;min-height:20px;margin:4px 0 10px}
+.enlace{display:block;margin:14px auto 0;border:0;background:none;color:var(--oliva);font-weight:600;text-decoration:underline;cursor:pointer;padding:8px;font-size:14px}
+.con-ojo{position:relative;display:block}
+.con-ojo input{padding-right:52px}
+.ojo{position:absolute;right:4px;top:50%;translate:0 -50%;width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#7a7d6c;cursor:pointer;padding:0;transition:color .15s,background .15s}
+.ojo:hover{color:var(--oliva);background:rgba(113,118,78,.08)}
+.ojo:focus-visible{outline:2px solid var(--oliva);outline-offset:1px}
+.ojo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.captcha:empty{display:none}.captcha{margin:4px 0 8px;min-height:65px}
+.reglas{list-style:none;padding:0;margin:-6px 0 14px;display:grid;gap:4px;font-size:13px;text-align:left}
+.reglas li{color:var(--suave);display:flex;gap:8px;align-items:center}
+.reglas li::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid var(--linea);flex:none}
+.reglas li.ok{color:var(--oliva)}
+.reglas li.ok::before{background:var(--oliva);border-color:var(--oliva);box-shadow:inset 0 0 0 3px #fff}
+</style>
+<section class="ingreso" id="vistaIngreso" hidden>
+  <div class="tarjeta-ingreso">
+    <img src="img/logo-circulo.png" alt="Quinoa Almacén Natural">
+    <h1>Administrador</h1>
+    <p class="ayuda">Ingresá para cargar y editar productos.</p>
+    <form id="formIngreso">
+      <label class="campo"><span>Usuario o correo</span><input id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="campo"><span>Contraseña</span><span class="con-ojo"><input id="clave" type="password" autocomplete="current-password" required><button type="button" class="ojo" data-ojo="clave" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false"></button></span></label>
+      <div id="captcha" class="captcha"></div>
+      <p class="error" id="errorIngreso" role="alert"></p>
+      <button class="btn ancho" id="btnIngresar">Ingresar</button>
+      <button type="button" class="enlace" id="btnOlvide">¿Olvidaste tu contraseña?</button>
+      <p class="ayuda oculto" id="ayudaDemo" style="text-align:center;margin-top:14px">Vista de prueba: usuario <b>admin</b>, contraseña <b>quinoa</b> (si no la cambiaste)</p>
+    </form>
+    <form id="formOlvide" hidden>
+      <p class="ayuda" style="text-align:left">Escribí el correo de tu cuenta. Te enviamos un link para crear una contraseña nueva.</p>
+      <label class="campo"><span>Correo</span><input id="correoOlvide" type="email" autocomplete="email" autocapitalize="none" required></label>
+      <p class="error" id="errorOlvide" role="alert"></p>
+      <button class="btn ancho" id="btnEnviarLink">Enviar link</button>
+      <button type="button" class="enlace" id="btnVolverIngreso">← Volver a ingresar</button>
+    </form>
+    <form id="formNueva" hidden>
+      <p class="ayuda" style="text-align:left">Elegí tu contraseña nueva.</p>
+      <label class="campo"><span>Contraseña nueva</span><span class="con-ojo"><input id="nuevaClave" type="password" autocomplete="new-password" required><button type="button" class="ojo" data-ojo="nuevaClave" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false"></button></span></label>
+      <ul class="reglas" id="reglasNueva" aria-live="polite"></ul>
+      <label class="campo"><span>Repetir contraseña nueva</span><input id="nuevaRepetir" type="password" autocomplete="new-password" required></label>
+      <p class="error" id="errorNueva" role="alert"></p>
+      <button class="btn ancho" id="btnGuardarNueva">Guardar contraseña</button>
+    </form>
+    <p style="margin-top:18px"><a class="ayuda" href="index.html">← Volver al catálogo</a></p>
+  </div>
+</section>
+
+<style>
+.cab-admin{position:sticky;top:0;z-index:30;background:var(--salvia);color:#fff;padding-top:env(safe-area-inset-top)}
+.cab-admin .envoltura{display:flex;align-items:center;gap:10px;height:62px}
+.cab-admin img{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 2px #fff6}
+.cab-admin b{font-family:var(--serif);font-size:22px;flex:1}
+.cab-admin a,.cab-admin button{color:#fff;font-size:14px}
+.cab-admin .btn{min-height:38px;padding:0 14px;background:transparent;border-color:#fff8}
+/* pestañas: barra segmentada, todas del mismo ancho, Ajustes siempre al final */
+.pestanas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:14px 0;padding:5px;background:var(--crema);border:1px solid var(--linea);border-radius:18px}
+.pestana{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:6px 4px;border:0;border-radius:14px;background:transparent;color:var(--suave);cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;line-height:1.1;transition:background .15s,color .15s,box-shadow .15s}
+.pestana svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pestana:hover{color:var(--tinta)}
+.pestana[aria-selected=true]{background:#fff;color:var(--tinta);box-shadow:0 2px 8px #2c2f231a}
+.pestana[aria-selected=true] svg{color:var(--oliva)}
+@media (min-width:700px){.pestana{flex-direction:row;gap:9px;min-height:48px;font-size:15px}.pestana svg{width:20px;height:20px}}
+.herr{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.herr input{flex:1 1 220px;min-height:46px;border:1.5px solid var(--linea);border-radius:999px;padding:0 16px;background:#fff}
+.fila{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--linea);border-radius:14px;background:#fff;margin-bottom:10px;cursor:pointer}
+.fila:hover{border-color:var(--salvia)}
+.fila img,.fila .sinfoto{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--crema)}
+.fila h3{font-family:var(--sans);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fila .det{font-size:13px;color:var(--suave)}
+.estado{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#e8eedc;color:#4e5a33;white-space:nowrap}
+.estado.off{background:#eee;color:#777}
+.estado.agot{background:var(--tinta);color:#fff}
+.herr-agot{display:flex;gap:10px;align-items:center;margin:8px 0 4px}
+.herr-agot input[type=search]{flex:1;min-width:0;height:44px;border:1.5px solid var(--linea);border-radius:12px;padding:0 14px;font:inherit;background:#fff}
+.solo-agot{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;cursor:pointer}
+.solo-agot input{width:18px;height:18px;accent-color:var(--oliva)}
+.lista-agot{max-height:420px;overflow:auto;border:1px solid var(--linea);border-radius:14px;background:#fff}
+.lista-agot .interruptor{padding:8px 12px;gap:12px}
+.lista-agot .interruptor:last-child{border-bottom:0}
+.lista-agot .nombre{display:flex;align-items:center;gap:12px;min-width:0}
+.lista-agot img,.lista-agot .sinfoto{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--crema);flex:none}
+.lista-agot .nombre span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.lista-agot .interruptor.es-agot .nombre span{font-weight:600}
+.lista-agot .interruptor.es-agot img{filter:grayscale(1);opacity:.6}
+.resumen{font-size:14px;color:var(--suave);margin:0 0 12px}
+.subt{font-size:24px;margin:26px 0 12px}
+#formCorreo{margin-top:34px;padding-top:6px;border-top:1px solid var(--linea)}
+#formClave{margin-top:22px}
+.etiquetas{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.etiqueta{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px dashed var(--salvia);background:var(--crema2);color:var(--oliva);font-size:13px;font-weight:600;cursor:pointer}
+.etiqueta:hover{border-style:solid}
+#ajMensaje{font-size:15px;line-height:1.5}
+.vista-msj{background:#e7f6e9;border-radius:14px;padding:12px 14px;font-size:13px}
+.vista-msj b{display:block;margin-bottom:6px;color:#2d5b3a}
+.vista-msj pre{margin:0;white-space:pre-wrap;word-break:break-word;font:14px/1.45 var(--sans);color:#1e2a20}
+.portadas{display:grid;gap:16px;margin-bottom:8px}
+@media (min-width:640px){.portadas{grid-template-columns:1fr 1.4fr}}
+.slot{display:grid;gap:6px;align-content:start}
+.slot .dos .btn{min-height:42px;font-size:14px;padding:0 10px}
+.vista{background:var(--crema) center/cover no-repeat;border-radius:12px;border:1.5px dashed var(--salvia);display:grid;place-items:center;color:var(--oliva);font-size:13px}
+.vista.movil{aspect-ratio:4/3}.vista.esc{aspect-ratio:3/1}
+.vista.llena{border-style:solid;border-color:var(--linea)}
+.marca-demo{background:#fff3cd;color:#6b5200;font-size:13px;padding:10px 14px;border-radius:12px;margin-top:14px}
+</style>
+<div id="vistaPanel" hidden>
+  <header class="cab-admin"><div class="envoltura">
+    <img src="img/logo-circulo.png" alt=""><b>Panel</b>
+    <a href="index.html" target="_blank" rel="noopener">Ver catálogo</a>
+    <button class="btn" id="btnSalir">Salir</button>
+  </div></header>
+  <main class="envoltura" style="padding-bottom:60px">
+    <p class="marca-demo oculto" id="avisoDemo">Estás en <b>modo demo</b>: los cambios se guardan solo en este navegador.</p>
+    <div class="pestanas" role="tablist">
+      <button class="pestana" role="tab" id="tabProd" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Productos</span></button>
+      <button class="pestana" role="tab" id="tabAj" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
+    </div>
+    <section id="panelProd">
+      <div class="herr"><input id="buscaAdmin" type="search" placeholder="Buscar producto…"><button class="btn salvia" id="btnNuevo">+ Nuevo producto</button></div>
+      <p class="resumen" id="resumen"></p>
+      <div id="listaAdmin"></div>
+    </section>
+    <section id="panelAj" hidden>
+      <div id="bloqueAgotados" style="max-width:640px;margin-bottom:8px">
+        <h2 class="subt">Productos agotados</h2>
+        <p class="ayuda" style="margin-top:-6px">Activá los que no tenés en stock. Siguen apareciendo en el catálogo con la etiqueta “Agotado”, pero no se pueden agregar al pedido. El cambio se guarda al instante.</p>
+        <div class="herr-agot"><input id="buscaAgot" type="search" placeholder="Buscar producto…" aria-label="Buscar producto para marcar como agotado"><label class="solo-agot"><input type="checkbox" id="soloAgot"> Solo agotados</label></div>
+        <p class="resumen" id="resumenAgot" aria-live="polite"></p>
+        <div id="listaAgot" class="lista-agot"></div>
+      </div>
+      <form id="formAj" style="max-width:640px">
+        <h2 class="subt">Portadas del catálogo</h2>
+        <p class="ayuda" style="margin-top:-6px">Las imágenes grandes de arriba de todo. Podés cargar hasta 5: se deslizan solas y el cliente también las puede pasar con el dedo. Para cada una subí la versión de celular (1080 × 810 px) y, si querés, la de computadora (1920 × 640 px).</p>
+        <div id="listaPortadas" class="lista-portadas"></div>
+        <button type="button" class="btn claro ancho" id="btnAgregarPortada">+ Agregar portada</button>
+        <input type="file" id="ajArchivo" accept="image/*" hidden>
+        <p class="ayuda" id="ajEstadoPortada"></p>
+
+        <h2 class="subt">Test y ofertas</h2>
+        <p class="ayuda" style="margin-top:-6px">El test va entre la portada y el buscador. Los textos se guardan con “Guardar ajustes”.</p>
+        <div class="bloque-sec">
+          <label class="interruptor"><span><b>Test “Encontrá tu producto ideal”</b><br><small class="ayuda">Ayuda a elegir con 3 preguntas. Qué producto recomienda depende del “Perfil para el test” de cada producto.</small></span><input type="checkbox" id="ajTestActivo"></label>
+          <div class="campos-sec" id="camposTest">
+            <label class="campo"><span>Etiqueta</span><input id="ajTestEtiqueta" maxlength="24" placeholder="Novedad"><span class="ayuda">La pastilla de arriba. Vacía = no se muestra.</span></label>
+            <label class="campo"><span>Título</span><input id="ajTestTitulo" maxlength="60" placeholder="¿No sabés cuál elegir?"></label>
+            <label class="campo"><span>Subtítulo</span><input id="ajTestSub" maxlength="90" placeholder="Encontrá tu producto ideal en 3 pasos"></label>
+            <label class="campo"><span>Texto del botón</span><input id="ajTestBoton" maxlength="30" placeholder="Empezar el test"></label>
+            <label class="campo"><span>Nota debajo del botón</span><input id="ajTestNota" maxlength="60" placeholder="Tarda menos de un minuto"></label>
+          </div>
+        </div>
+        <div class="bloque-sec">
+          <label class="interruptor"><span><b>Categoría de ofertas</b><br><small class="ayuda">Aparece primera en “Categorías”, destacada con %, para que el cliente vea de un toque lo que está más barato.</small></span><input type="checkbox" id="ajOfActivo"></label>
+          <div class="campos-sec" id="camposOf">
+            <label class="campo"><span>Nombre de la categoría</span><input id="ajOfTitulo" maxlength="40" placeholder="Ofertas"></label>
+            <b class="mini-t">Productos en oferta <span class="ayuda" id="resumenOf"></span></b>
+            <p class="ayuda" style="margin:2px 0 8px">Marcá los que quieras. El cambio se guarda al instante. Si no marcás ninguno, entran solos los que tienen descuento. Para que se vea el precio tachado, cargale el descuento al producto.</p>
+            <div id="listaOf" class="lista-agot"></div>
+          </div>
+        </div>
+
+        <h2 class="subt">Mi negocio</h2>
+        <label class="campo"><span>Dirección del local</span><input id="ajDir" maxlength="140" autocomplete="street-address" placeholder="Ej: Av. San Martín 1234, Ciudad, Mendoza"><span class="ayuda">Calle, número y ciudad. Aparece al pie del catálogo, en los pedidos con retiro y sirve para marcar tu local en el mapa.</span></label>
+        <div id="negocioUI"></div>
+
+        <h2 class="subt">Datos de la tienda</h2>
+        <label class="campo"><span>WhatsApp que recibe los pedidos</span><input id="ajWsp" inputmode="tel" placeholder="5492614123456"><span class="ayuda">549 + código de área sin 0 + número sin 15. Ej: 261 412-3456 → 5492614123456</span></label>
+        <label class="campo"><span>Alias para transferencias</span><input id="ajAlias" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Ej: mi.negocio.mp"><span class="ayuda">Se muestra en el carrito para que el cliente pueda pagar por transferencia. Dejalo vacío si no querés mostrarlo.</span></label>
+        <label class="campo"><span>Titular de la cuenta</span><input id="ajTitular" maxlength="80" autocomplete="off" placeholder="Ej: Rosales Martín"><span class="ayuda">Así el cliente confirma que transfiere a la cuenta correcta.</span></label>
+        <label class="campo"><span>Usuario de Instagram</span><input id="ajIg" placeholder="quinoa.almacen.natural"></label>
+        <label class="campo"><span>Texto de envíos / horarios (aparece al pie del catálogo)</span><textarea id="ajEnvio" rows="3" maxlength="400"></textarea></label>
+        <label class="interruptor" style="margin-bottom:18px"><span>Ordenar productos según los más pedidos<br><small class="ayuda">El catálogo aprende solo: los productos que más se piden por WhatsApp suben en la lista y en “Más elegidos”. Los pedidos recientes pesan más que los viejos.</small></span><input type="checkbox" id="ajAuto"></label>
+        <h2 class="subt">Mensaje del pedido por WhatsApp</h2>
+        <p class="ayuda" style="margin-top:-6px">Es el texto que se escribe solo cuando el cliente toca “Enviar pedido por WhatsApp”. Los datos entre llaves se completan con el pedido. Si un dato está vacío (por ejemplo, sin comentario), esa línea no se envía.</p>
+        <div class="etiquetas" id="etiquetasMsj"></div>
+        <label class="campo"><span class="sr">Mensaje</span><textarea id="ajMensaje" rows="12" maxlength="1200" spellcheck="true"></textarea><span class="ayuda" id="ajMensajeCont" style="text-align:right"></span></label>
+        <div class="vista-msj"><b>Así le llega a la tienda (ejemplo)</b><pre id="vistaMsj"></pre></div>
+        <button type="button" class="btn claro" id="btnMsjOriginal" style="margin:10px 0 22px">Volver al mensaje original</button>
+        <br>
+        <button class="btn salvia" id="btnGuardarAj">Guardar ajustes</button>
+      </form>
+
+      <form id="formCorreo" style="max-width:640px">
+        <h2 class="subt">Cuenta y seguridad</h2>
+        <label class="campo"><span>Correo de la cuenta (para recuperar la contraseña)</span><input id="ajCorreo" type="email" autocomplete="email" autocapitalize="none" placeholder="tucorreo@ejemplo.com"><span class="ayuda" id="ajCorreoAyuda">Con este correo también podés ingresar al panel.</span></label>
+        <p class="error" id="errorCorreo" role="alert"></p>
+        <button class="btn salvia" id="btnCorreo">Guardar correo</button>
+      </form>
+      <form id="formClave" style="max-width:640px" autocomplete="off">
+        <h2 class="subt" style="font-size:20px">Cambiar contraseña</h2>
+        <input type="text" autocomplete="username" hidden>
+        <label class="campo"><span>Contraseña actual</span><input id="claveActual" type="password" autocomplete="current-password"></label>
+        <label class="campo"><span>Contraseña nueva</span><span class="con-ojo"><input id="claveNueva" type="password" autocomplete="new-password"><button type="button" class="ojo" data-ojo="claveNueva" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false"></button></span></label>
+        <ul class="reglas" id="reglasClave" aria-live="polite"></ul>
+        <label class="campo"><span>Repetir contraseña nueva</span><input id="claveRepetir" type="password" autocomplete="new-password"></label>
+        <p class="error" id="errorClave" role="alert"></p>
+        <button class="btn salvia" id="btnClave">Cambiar contraseña</button>
+      </form>
+      <div id="zonaDemo" class="oculto" style="margin-top:36px"><button type="button" class="btn claro" id="btnEjemplos">Volver a los productos de ejemplo</button></div>
+    </section>
+  </main>
+</div>
+
+<style>
+.fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (min-width:520px){.fotos{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.foto-ed{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--crema)}
+.foto-ed img{width:100%;height:100%;object-fit:cover}
+.foto-ed .tag{position:absolute;left:6px;top:6px;background:var(--tinta);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
+.foto-ed{cursor:grab;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.foto-ed img{pointer-events:none;-webkit-user-drag:none}
+.foto-ed .quitarfoto{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;border-radius:50%;background:#fffe;cursor:pointer;font-size:15px;display:grid;place-items:center;box-shadow:0 1px 4px #0003}
+.foto-ed .num{position:absolute;left:6px;bottom:6px;min-width:22px;height:22px;border-radius:11px;background:#fffe;font-size:12px;font-weight:700;display:grid;place-items:center}
+.arrastrando{opacity:.35}
+.elegida{box-shadow:0 0 0 3px var(--oliva);transform:scale(1.04)}
+.sumar{aspect-ratio:1;border:2px dashed var(--salvia);border-radius:12px;display:grid;place-content:center;text-align:center;color:var(--oliva);font-size:13px;font-weight:600;cursor:pointer;background:var(--crema2)}
+.sumar b{font-size:30px;line-height:1}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vista-precio{background:var(--crema2);border-radius:12px;padding:12px 14px;margin:-2px 0 16px;font-size:14px}
+.interruptor{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 4px;border-bottom:1px solid var(--linea);cursor:pointer}
+.interruptor input{appearance:none;width:48px;height:28px;border-radius:14px;background:#ccc;position:relative;cursor:pointer;transition:.2s;flex:none}
+.interruptor input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.interruptor input:checked{background:var(--oliva)}
+.interruptor input:checked::after{left:23px}
+.pie-ed{position:sticky;bottom:0;background:var(--fondo);border-top:1px solid var(--linea);padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.pie-ed .btn:last-child{flex:1}
+</style>
+<div class="capa" id="capaEditor" role="dialog" aria-modal="true" aria-labelledby="edTitulo">
+  <div class="hoja">
+    <div class="hoja-cab"><h2 id="edTitulo">Nuevo producto</h2><button class="icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <form id="formEd" class="hoja-cuerpo" novalidate>
+      <div class="campo"><span>Fotos (hasta 5) — la primera es la que se ve en el listado</span><span class="ayuda"><b>Tamaño recomendado: 1200 × 1200 px (cuadrada).</b> Si subís una foto de otra forma, se recorta al centro para que todas se vean iguales. Para cambiar el orden, mantené apretada una foto y arrastrala.</span>
+        <div class="fotos" id="edFotos"></div>
+        <input type="file" id="edArchivo" accept="image/*" multiple hidden>
+        <span class="ayuda" id="edEstadoFotos"></span>
+      </div>
+      <label class="campo"><span>Título</span><input id="edNombre" required maxlength="90" placeholder="Ej: Granola casera 500 g"></label>
+      <label class="campo"><span>Categoría</span><input id="edCat" list="listaCat" maxlength="40" placeholder="Ej: Frutos secos"><datalist id="listaCat"></datalist></label>
+      <label class="campo"><span>Descripción</span><textarea id="edDesc" maxlength="1500" placeholder="Sabor, presentación, peso…"></textarea><span class="ayuda" id="edDescCont" style="text-align:right">0 / 1500</span></label>
+      <label class="campo"><span>Precio de venta ($)</span><input id="edPrecio" type="number" inputmode="decimal" min="0" step="1" placeholder="0"><span class="ayuda">Si lo dejás en 0, el catálogo muestra “Consultar precio”.</span></label>
+      <div class="dos">
+        <label class="campo"><span>Descuento</span><select id="edTipo"><option value="ninguno">Sin descuento</option><option value="porcentaje">Porcentaje (%)</option><option value="monto">Monto fijo ($)</option></select></label>
+        <label class="campo"><span id="edValorTxt">Valor</span><input id="edValor" type="number" inputmode="decimal" min="0" step="1" placeholder="0" disabled></label>
+      </div>
+      <div class="vista-precio" id="edVista"></div>
+      <label class="interruptor"><span>Visible en el catálogo</span><input type="checkbox" id="edActivo" checked></label>
+      <label class="interruptor"><span>Agotado<br><small class="ayuda">Se sigue viendo con la etiqueta “Agotado”, pero no se puede pedir.</small></span><input type="checkbox" id="edAgotado"></label>
+      <label class="interruptor"><span>Más elegidos<br><small class="ayuda">Siempre aparece en “Más elegidos”. Los más pedidos también se suman solos.</small></span><input type="checkbox" id="edDestacado"></label>
+      <label class="interruptor"><span>En oferta<br><small class="ayuda">Aparece en la categoría de ofertas, la primera de “Categorías”.</small></span><input type="checkbox" id="edOferta"></label>
+      <label class="interruptor"><span>Producto estrella<br><small class="ayuda">Aparece en una ventana apenas el cliente entra al catálogo (una vez por visita). Solo puede haber uno.</small></span><input type="checkbox" id="edEstrella"></label>
+      <div class="campo" id="edPerfilCaja" hidden><span>Perfil para el test “Encontrá tu producto ideal”</span>
+        <small class="ayuda">Marcá lo que describe a este producto. El test recomienda el que más coincide con las respuestas del cliente. Sin marcas, no aparece en el test.</small>
+        <div class="desp" id="edPerfil">
+          <button type="button" class="desp-btn" id="edPerfilBtn" aria-haspopup="true" aria-expanded="false" aria-controls="edPerfilPanel"><span id="edPerfilResumen">Elegí cómo es este producto</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="desp-panel" id="edPerfilPanel" hidden></div>
+          <div class="desp-chips" id="edPerfilChips"></div>
+        </div></div>
+      <p class="ayuda" id="edPedidos" style="margin:12px 0 0"></p>
+      <label class="campo" style="margin-top:14px"><span>Orden (los números más chicos aparecen primero cuando no hay pedidos)</span><input id="edOrden" type="number" inputmode="numeric" step="1" placeholder="0"></label>
+      <p class="error" id="edError" role="alert"></p>
+    </form>
+    <div class="pie-ed"><button type="button" class="btn peligro" id="edBorrar">Eliminar</button><button type="button" class="btn salvia" id="edGuardar">Guardar producto</button></div>
+  </div>
+</div>
+
+<div class="capa dialogo" id="capaConfirmar" role="alertdialog" aria-modal="true" aria-labelledby="confTxt">
+  <div class="hoja"><div class="hoja-cuerpo">
+    <h2 id="confTxt" style="font-size:24px;margin-bottom:8px"></h2><p class="ayuda" id="confDet"></p>
+    <div class="dos" style="margin-top:18px"><button class="btn claro" id="confNo">Cancelar</button><button class="btn peligro" id="confSi">Eliminar</button></div>
+  </div></div>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="js/config.js?v=20261223a"></script>
+<script src="js/supabase.min.js?v=20261223a"></script>
+<script src="js/datos.js?v=20261223a"></script>
+<script src="js/Sortable.min.js?v=20261223a"></script>
+<script src="js/jspdf.min.js?v=20261223a"></script>
+<script src="js/xlsx.mini.min.js?v=20261223a"></script>
+<script src="js/planes-base.js?v=20261223a"></script>
+<script src="js/planes-admin.js?v=20261223a"></script>
+<script src="js/envio-base.js?v=20261223a"></script>
+<script src="js/negocio-admin.js?v=20261223a"></script>
+<script src="js/admin.js?v=20261223a"></script>
+<script src="js/temas-lista.js?v=20261223a"></script>
+<script src="js/temas-admin.js?v=20261223a"></script>
+<script src="js/logo-admin.js?v=20261223a"></script>
+<script src="js/cobros-base.js?v=20261223a"></script>
+<script src="js/cobros-admin.js?v=20261223a"></script>
+<script src="js/integra-base.js?v=20261223a"></script>
+<script src="js/integra-admin.js?v=20261223a"></script>
+<script src="js/ajustes-menu.js?v=20261223a"></script>
+</body>
+</html>

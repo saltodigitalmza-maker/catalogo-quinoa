@@ -1,0 +1,9 @@
+/* Identidad de Quinoa Almacén Natural: colores del logo y tipografías. Solo afecta al diseño Sereno. */
+@font-face{font-family:"Outfit";font-weight:500;font-display:swap;src:url(../fonts/outfit-500.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:600 700;font-display:swap;src:url(../fonts/outfit-600.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:400 500;font-display:swap;src:url(../fonts/figtree-400.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:600;font-display:swap;src:url(../fonts/figtree-600.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url(../fonts/figtree-700.woff2) format("woff2")}
+:root[data-tema="natural"],:root:not([data-tema]){--fondo:#fbfaf3;--crema:#e9eed3;--crema2:#f4f5e6;--salvia:#5f7d10;--oliva:#587510;--tinta:#26330c;--suave:#5f6650;--linea:#dfe3cb;--kraft:#a9bf4f;--madera:#3c5a28;--serif:"Outfit",system-ui,sans-serif;--sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-tema="natural"] h1,html[data-tema="natural"] h2,html[data-tema="natural"] h3,html[data-tema="natural"] .marca span{letter-spacing:-.015em}
+html[data-tema="natural"] .cab{background:#fbfaf3ee}
