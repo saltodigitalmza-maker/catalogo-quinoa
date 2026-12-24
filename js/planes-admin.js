@@ -354,7 +354,7 @@
   const K_DOM = "qn_demo_dominio_v1";
   function tarjetaDominio() {
     const guardado = P.leer(K_DOM, null);
-    const nombre = el("input", { type: "text", inputmode: "url", autocomplete: "off", placeholder: "entreyerbas", value: guardado ? guardado.nombre : "", "aria-label": "Nombre del dominio" });
+    const nombre = el("input", { type: "text", inputmode: "url", autocomplete: "off", placeholder: "quinoaalmacen", value: guardado ? guardado.nombre : "", "aria-label": "Nombre del dominio" });
     const ext = el("select", { "aria-label": "Terminación" }, ...[".com.ar", ".ar", ".com"].map((x) => el("option", { value: x, text: x })));
     if (guardado) ext.value = guardado.ext;
     const limpio = () => nombre.value.toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\.(com\.ar|ar|com)$/, "").replace(/[^a-z0-9-]/g, "");
@@ -373,7 +373,7 @@
     };
     const buscar = el("button", { type: "button", class: "btn salvia", text: "Ver si está disponible" });
     buscar.onclick = async () => {
-      const n = limpio(); if (!n) { A().avisar("Escribí el nombre que querés (por ejemplo: entreyerbas)."); nombre.focus(); return; }
+      const n = limpio(); if (!n) { A().avisar("Escribí el nombre que querés (por ejemplo: quinoaalmacen)."); nombre.focus(); return; }
       nombre.value = n; P.guardar(K_DOM, { nombre: n, ext: ext.value }); pintarPasos();
       const d = n + ext.value;
       try { await navigator.clipboard.writeText(d); } catch {}

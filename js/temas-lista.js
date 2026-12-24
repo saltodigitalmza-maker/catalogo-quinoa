@@ -1,7 +1,7 @@
 /* Diseños Salto: los temas que el dueño puede elegir en Ajustes → Diseño del catálogo.
    id = nombre interno (archivo css/tema-<id>.css). nombre y lema = lo que ve el dueño. */
 window.TEMAS = [
-  { id: "natural", nombre: "Sereno", lema: "Cálido y natural, con aire de casa de té.", ideal: "Yerbas, té, dietéticas, artesanías", titulo: "Tu pedido", colores: ["#fbfaf3", "#7f9a35", "#587510", "#e6ecc8"] },
+  { id: "natural", nombre: "Sereno", lema: "Cálido y natural, con aire de casa de té.", ideal: "Dietéticas, té, almacenes naturales, artesanías", titulo: "Tu pedido", colores: ["#fbfaf3", "#7f9a35", "#587510", "#e6ecc8"] },
   { id: "mercado", nombre: "Al Toque", lema: "Rápido como una app de delivery: lista, buscador fijo y botón +.", ideal: "Almacenes, verdulerías, comidas, fiambrerías", titulo: "Tu canasta", colores: ["#ffffff", "#1e5a34", "#ffcf3f", "#e0452b"] },
   { id: "boutique", nombre: "Vitrina", lema: "Elegante y minimalista, como una tienda de diseño europea.", ideal: "Velas, ropa, deco, cosmética, regalería", titulo: "Tu bolsa", colores: ["#f7f4ef", "#1f1c19", "#ece6dc", "#a5623a"] },
   { id: "audaz", nombre: "Picante", lema: "Colores fuertes, bordes gruesos y stickers. Imposible pasar de largo.", ideal: "Cafeterías, snacks, hamburguesas, marcas jóvenes", titulo: "Tu pedido", colores: ["#fff3df", "#121212", "#ff5a36", "#c6f432"] },
